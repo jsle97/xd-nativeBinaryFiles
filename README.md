@@ -17,6 +17,7 @@ Four modules, ~1000 lines total, zero `node_modules`.
 
 ```
 xd-makeFiles/
+├── index.js         Unified API — makeFile('format', opts) router
 ├── xd-zip/          ZIP archive engine (foundation layer)
 │   └── zip.js       CRC32, ZIP64, store method — used by docx & xlsx
 ├── xd-docx/         Word document generator
@@ -101,6 +102,44 @@ Development is **on track** with *minor* delays in testing.
 
 generatePdfFromMarkdown(markdown, 'status.pdf', { title: 'Project Status' });
 ```
+
+## Single Import
+
+Use `index.js` for unified access to all generators:
+
+```js
+import makeFile from './index.js';
+
+// Route by format string
+makeFile('docx', {
+ outputPath: 'report.docx',
+ title: 'Q1 Report',
+ sections: [{ type: 'text', text: 'Revenue grew 23%.' }]
+});
+
+makeFile('xlsx', {
+ outputPath: 'data.xlsx',
+ data: [['Name', 'Score'], ['Alice', 95], ['Bob', 87]]
+});
+
+makeFile('pdf', {
+ outputPath: 'notes.pdf',
+ markdown: '# Meeting Notes\n\nAction items:\n- Ship v2\n- Hire 3 devs'
+});
+
+makeFile('zip', {
+ outputPath: 'bundle.zip',
+ files: [{ name: 'readme.txt', content: 'Hello' }]
+});
+```
+
+Or import individual generators directly:
+
+```js
+import { generateDocx, generateXlsx, generatePdfFromMarkdown, createZip } from './index.js';
+```
+
+Format aliases: `doc` → docx, `xls`/`excel` → xlsx. Auto-detection from `outputPath` extension when format is omitted.
 
 ## Module Details
 

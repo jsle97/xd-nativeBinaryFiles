@@ -4,10 +4,102 @@ Complete API documentation for all four modules.
 
 ## Table of Contents
 
+- [index.js — Unified Router](#indexjs)
 - [xd-zip — ZIP Archives](#xd-zip)
 - [xd-docx — Word Documents](#xd-docx)
 - [xd-xls — Excel Spreadsheets](#xd-xls)
 - [xd-pdf — PDF from Markdown](#xd-pdf)
+
+---
+
+## index.js
+
+Unified entry point. Re-exports all module APIs and provides a format-routing function.
+
+### Named Exports
+
+All individual module functions are re-exported:
+
+```js
+import {
+ createZip, generateZip,     // xd-zip
+ generateDocx,                // xd-docx
+ generateXlsx,                // xd-xls
+ generatePdfFromMarkdown      // xd-pdf
+} from './index.js';
+```
+
+### `makeFile(format, opts)` → `string`
+
+Default export. Routes to the appropriate generator based on format string.
+
+| Param | Type | Required | Description |
+|---|---|---|---|
+| `format` | `string` | yes* | `'zip'`, `'docx'`, `'xlsx'`, `'pdf'` (or alias) |
+| `opts` | `object` | yes | Format-specific options (must include `outputPath`) |
+
+*If `format` is falsy, auto-detected from `opts.outputPath` extension.
+
+#### Format Aliases
+
+| Input | Resolves to |
+|---|---|
+| `doc` | `docx` |
+| `xls` | `xlsx` |
+| `excel` | `xlsx` |
+
+#### Options per Format
+
+**`makeFile('docx', opts)`** — same as `generateDocx(opts)`:
+
+```js
+makeFile('docx', { outputPath: 'out.docx', title: 'Report', sections: [...] });
+```
+
+**`makeFile('xlsx', opts)`** — same as `generateXlsx(opts)`:
+
+```js
+makeFile('xlsx', { outputPath: 'out.xlsx', data: [[...], [...]] });
+makeFile('xlsx', { outputPath: 'out.xlsx', sheets: [{ name: 'Sheet1', data: [...] }] });
+```
+
+**`makeFile('pdf', opts)`** — wraps `generatePdfFromMarkdown`. Accepts `markdown` or `content` as the source text:
+
+| Option | Type | Description |
+|---|---|---|
+| `outputPath` | `string` | Destination file path |
+| `markdown` | `string` | Markdown source (primary) |
+| `content` | `string` | Alias for `markdown` |
+| `title` | `string` | PDF metadata title |
+| `author` | `string` | PDF metadata author |
+
+```js
+makeFile('pdf', { outputPath: 'out.pdf', markdown: '# Hello', title: 'Greeting' });
+```
+
+**`makeFile('zip', opts)`** — wraps `createZip` + `build`:
+
+| Option | Type | Description |
+|---|---|---|
+| `outputPath` | `string` | Destination file path |
+| `files` | `Array<{name, content}>` | Files to include |
+
+```js
+makeFile('zip', {
+ outputPath: 'out.zip',
+ files: [{ name: 'a.txt', content: 'hello' }, { name: 'b.json', content: '{}' }]
+});
+```
+
+#### Error Handling
+
+| Condition | Error |
+|---|---|
+| No format and no outputPath | `format required (zip, docx, xlsx, pdf)` |
+| Unknown format string | `Unsupported format: "xyz". Use: zip, docx, xlsx, pdf, doc, xls, excel` |
+| ZIP without files array | `files[] required for zip` |
+| PDF without markdown/content | `markdown or content required for pdf` |
+| Missing outputPath | `outputPath required` |
 
 ---
 
